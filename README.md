@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/social-preview.png" alt="AI Angels, with the second word made of gold coins and a halo over the first" width="800">
+
 # AI Angels
 
 Community-maintained list of active angel investors in AI — verified, dated, PR-editable.
