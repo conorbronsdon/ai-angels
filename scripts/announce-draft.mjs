@@ -13,6 +13,7 @@
 // by hand is the convention's last check on whether the entry clears the bar.
 
 import { readFileSync } from "node:fs";
+import { reachParts } from "../site/data-model.mjs";
 
 function loadRows(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -24,13 +25,13 @@ function xHandle(reach) {
 }
 
 function firstSite(reach) {
-  const part = (reach || "").split(";")[0].trim();
-  return part || null;
+  return reachParts(reach).find((part) => part.href)?.label || null;
 }
 
 function buildDraft(row, prAuthor) {
   const handle = xHandle(row.reach);
-  const who = handle ? `${row.name} (${handle})` : `${row.name} (${firstSite(row.reach) || "see the row"})`;
+  const contact = handle || firstSite(row.reach);
+  const who = contact ? `${row.name} (${contact})` : row.name;
   const invs = (row.notable_ai_investments || []).slice(0, 3).join(", ");
   const lines = [
     `New on the AI angels list: ${who}.`,

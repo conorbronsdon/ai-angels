@@ -19,12 +19,14 @@ investor databases or SEO listicles.
   developers.vc, says it is no longer making new investments.
 - **Aditya Agarwal**: general partner at South Park Commons. The old row's only source, a Tracxn
   profile, was about a different person with the same name.
-- **Anjney Midha**: runs AMP, which raised a reported $1.3B first fund from outside investors. His
-  Anthropic angel check is real but old; Mistral AI and Black Forest Labs were a16z investments.
+- **Anjney Midha**: no personal check found from July 2025 on. His Anthropic angel check is real but
+  older, and Mistral AI and Black Forest Labs were a16z investments. He now runs AMP, an investment firm
+  that raised a reported $1.3B first fund.
 
 **Moved to dormant (4).** Real angel investments, but none found from July 2025 on: Steven Tey, Jordan
-Singer, Karri Saarinen, Sahil Lavingia. For Lavingia, check whether he joined Monumental Labs' July 2025
-round; if he did, he is active again, though that company is stone-carving robotics and not clearly AI.
+Singer, Karri Saarinen, Sahil Lavingia. For Lavingia, investor databases list him as a backer of
+Monumental Labs, which raised a round in July 2025, but none says he joined that round and one dates his
+check to June 2022. A source tying him to the 2025 round, or to any later one, would make him active again.
 
 **Errors the pass corrected**, so they don't come back:
 
@@ -40,8 +42,8 @@ round; if he did, he is active again, though that company is stone-carving robot
 
 **Judgment calls to revisit:**
 
-- **Elad Gil, Lachy Groom, Josh Buckley and Rahul Vohra** run funds with outside investors. They stay
-  because they run the vehicle themselves, and their descriptions say so. A stricter reading of
+- **Elad Gil, Lachy Groom, Josh Buckley, Rahul Vohra and Immad Akhund** run or have raised funds. They stay
+  because they run the fund themselves and sources name them, not only the fund. A stricter reading of
   criterion 1 would remove them.
 - **Nick Cobb**: his sites name manufacturing and defense, not AI. Kept on the maintainer's earlier
   decision; a public line from him about AI would settle it.

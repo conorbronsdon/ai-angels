@@ -8,7 +8,12 @@ import { containsEmail, evidenceDate, focusTerms, safeUrl, verifiedMonth } from 
 const EVIDENCE_TYPES = ['primary', 'press', 'self', 'profile'];
 const MAX_AGE_MONTHS = 18;
 
-export function checkAngel(row) {
+function isCalendarDate(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+export function checkAngel(row, now = new Date()) {
   const who = row.name || 'unnamed record';
   for (const key of ['name', 'what_they_do', 'focus', 'reach', 'last_verified_activity']) {
     assert(row[key], `${who}: ${key} is required`);
@@ -24,6 +29,9 @@ export function checkAngel(row) {
   assert(EVIDENCE_TYPES.includes(row.evidence_type), `${who}: evidence_type must be one of ${EVIDENCE_TYPES.join(', ')}`);
 
   assert(/^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed || ''), `${who}: last_reviewed must be YYYY-MM-DD`);
+  assert(isCalendarDate(row.last_reviewed), `${who}: last_reviewed is not a real date`);
+  // One day of slack for contributors whose local date is ahead of UTC.
+  assert(Date.parse(row.last_reviewed) <= now.getTime() + 86_400_000, `${who}: last_reviewed is in the future`);
   const age = verifiedMonth(row.last_reviewed.slice(0, 7)).key - evidence.key;
   assert(age >= 0, `${who}: evidence is dated after the review`);
   assert(age < MAX_AGE_MONTHS, `${who}: evidence from ${evidenceDate(row.last_verified_activity)} was already ${age} months old at review; find newer evidence or move the entry to data/dormant.json`);
@@ -46,7 +54,7 @@ async function main() {
   const app = await read('site/app.js');
 
   assert(Array.isArray(data) && data.length > 0, 'data/angels.json must be a non-empty array');
-  data.forEach(checkAngel);
+  data.forEach((row) => checkAngel(row));
   for (const row of dormant) {
     assert(row.name && row.reason && evidenceDate(row.last_evidence) && safeUrl(row.source_url), `${row.name}: incomplete dormant record`);
   }

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { csv, readmeRow, replaceBlock } from './build.mjs';
+import { csv, link, readmeRow, replaceBlock } from './build.mjs';
 import { checkAngel } from './validate-explorer.mjs';
 import { focusCounts, reachParts } from '../site/data-model.mjs';
 
@@ -22,11 +27,13 @@ test('each broken rule is caught', () => {
     'reviewer notes in public text': [{ last_verified_activity: `2026-07 — ${'note '.repeat(40)}` }, /short clause/],
     'unsourced investment': [{ notable_ai_investments: ['Acme', 'Beta'] }, /investment_sources/],
     'unknown evidence type': [{ evidence_type: 'rumor' }, /evidence_type/],
+    'impossible review date': [{ last_reviewed: '2026-11-31' }, /not a real date/],
+    'future review date': [{ last_reviewed: '2027-02-01' }, /in the future/],
     email: [{ reach: 'jane@jane.example' }, /email/],
     'unsafe link': [{ url: 'javascript:alert(1)' }, /HTTP/],
   };
   for (const [name, [change, message]] of Object.entries(broken)) {
-    assert.throws(() => checkAngel({ ...good, ...change }), message, name);
+    assert.throws(() => checkAngel({ ...good, ...change }, new Date('2026-12-30T12:00:00Z')), message, name);
   }
 });
 
@@ -55,4 +62,25 @@ test('near-duplicate focus terms are counted once per person', () => {
   const counts = focusCounts([good, { focus: 'devtools, AI devtools' }]);
   assert.equal(counts.get('devtools'), 2);
   assert.equal(counts.get('physical AI / robotics'), 1);
+});
+
+test('links stay valid in a table, and only the maintainer site gets campaign tags', () => {
+  assert.equal(link('https://acme.example/a|b_(c)'), 'https://acme.example/a%7Cb_%28c%29');
+  assert.match(link('https://conorbronsdon.com/x?a=1'), /x\?a=1&utm_source=github/);
+  assert.match(link('https://www.conorbronsdon.com/x'), /x\?utm_source=github/);
+  assert.equal(link('https://notconorbronsdon.com/x'), 'https://notconorbronsdon.com/x');
+});
+
+test('announcement drafts name a contact only when there is a link', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ai-angels-'));
+  const draft = (reach) => {
+    writeFileSync(join(dir, 'rows.json'), JSON.stringify([{ ...good, reach }]));
+    const script = fileURLToPath(new URL('./announce-draft.mjs', import.meta.url));
+    return JSON.parse(execFileSync(process.execPath, [script, '--name', 'Jane Doe', join(dir, 'rows.json')], { encoding: 'utf8' }))[0].body;
+  };
+  try {
+    assert.match(draft('no public pitch channel found'), /list: Jane Doe\.\n/);
+    assert.match(draft('jane.example/invest'), /list: Jane Doe \(jane\.example\/invest\)\./);
+    assert.match(draft('jane.example; x.com/jane'), /list: Jane Doe \(@jane\)\./);
+  } finally { rmSync(dir, { recursive: true }); }
 });

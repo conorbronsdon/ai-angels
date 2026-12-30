@@ -53,8 +53,8 @@ If you're adding yourself, say so in the PR description. Self-adds are welcome, 
 
 ## What gets declined
 
-- Entries with no public evidence of activity in the last 18 months.
-- Partners at institutional firms whose investments come from the firm's fund.
+- Entries with no public evidence of investing in the last 18 months and no current statement on the person's own site that they invest or are open to angel pitches.
+- Partners at institutional firms whose investments come from the firm's fund. A syndicate, rolling fund or other fund the person runs themselves is fine when sources name them and not only the fund.
 - Contact channels the person didn't publish themselves.
 - Descriptions copied from other directories.
 

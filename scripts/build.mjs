@@ -17,10 +17,15 @@ const README_FOCUS = ['AI infra', 'devtools', 'applied AI', 'AI agents', 'physic
 const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
-// The maintainer's own site is the only one that gets campaign tags.
-function link(url) {
-  const { hostname } = new URL(url);
-  return hostname.endsWith('conorbronsdon.com') ? `${url}?${UTM}` : url;
+// A Markdown-safe link. The maintainer's own site is the only one that gets campaign tags.
+export function link(value) {
+  const url = new URL(value);
+  let href = value;
+  if (url.hostname === 'conorbronsdon.com' || url.hostname.endsWith('.conorbronsdon.com')) {
+    url.search = url.search ? `${url.search}&${UTM}` : UTM;
+    href = url.href;
+  }
+  return href.replace(/[|()\s]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
 export function readmeRow(row) {
@@ -45,7 +50,7 @@ export function listBlock(rows) {
 
 export function dormantBlock(rows) {
   return [...rows].sort(byName)
-    .map((row) => `- **${cell(row.name)}**: ${cell(row.reason)} ([last evidence](${row.source_url}), ${row.last_evidence})`)
+    .map((row) => `- **${cell(row.name)}**: ${cell(row.reason)} ([last evidence](${link(row.source_url)}), ${row.last_evidence})`)
     .join('\n');
 }
 
