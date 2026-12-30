@@ -8,33 +8,60 @@ Use public information only. Self-suggestions are welcome and follow the same in
 
 ## Prefer a pull request?
 
-One entry per PR. Add the record to `data/angels.json` using the existing field structure, and add the matching row to `README.md`, keeping the table in alphabetical order by first name. Keep the README total and focus counts consistent with the data.
+One entry per PR. Edit `data/angels.json` only. The README table and `data/angels.csv` are generated from it, so don't edit those by hand. Then run (Node 22 or later, nothing to install):
 
-Example README row:
+```bash
+node scripts/build.mjs              # regenerate the README table and CSV
+node scripts/validate-explorer.mjs  # check the entry against the list's rules
+```
 
-```markdown
-| [Name](https://their-site.com) | AI infra, devtools | $25k–$100k | Pre-seed, seed | [@handle](https://x.com/handle) | Company A, Company B | 2026-07 ([source](https://link-to-evidence)) |
+If you can't run Node, open the PR with just the JSON change and say so. The maintainer will regenerate the rest.
+
+Example record:
+
+```json
+{
+  "name": "Jane Doe",
+  "url": "https://janedoe.example/",
+  "what_they_do": "Founder of Example Co; writes personal checks into developer tools.",
+  "focus": "AI infra, devtools",
+  "check_size": "$25K-$100K",
+  "stage": "pre-seed, seed",
+  "reach": "janedoe.example/invest; x.com/janedoe",
+  "notable_ai_investments": ["Company A"],
+  "investment_sources": { "Company A": "https://company-a.example/seed-announcement" },
+  "last_verified_activity": "2026-11 — Named angel in Company A's seed announcement",
+  "evidence_type": "primary",
+  "last_reviewed": "2026-12-30",
+  "source_urls": ["https://company-a.example/seed-announcement"]
+}
 ```
 
 Field notes:
 
-- **Name** — link to their personal site or the pitch channel they publish.
-- **Focus** — 2–4 words. What they actually invest in, not aspirations.
-- **Check size** — only if publicly stated by the person. Leave `—` otherwise.
-- **Stage** — only if stated. Leave `—` otherwise.
-- **Reach** — channels the person publishes for pitches: personal site, public form, X handle. No scraped emails, no LinkedIn DMs presented as a pitch channel.
-- **Notable AI investments** — 2–4, publicly verifiable.
-- **Last verified** — `YYYY-MM` plus a source link proving investing activity within the last 18 months (announced check, founder thank-you, press, or a current "actively investing" statement from the person).
+- **url**: their personal site or the pitch channel they publish. Use `null` if there isn't one.
+- **what_they_do**: one factual sentence. Name any venture firm they work for.
+- **focus**: 2–4 short terms for what they actually invest in.
+- **check_size**, **stage**: only if the person has stated them. Use `null` otherwise. Ranges on Signal, Tracxn or PitchBook profiles don't count unless the person confirms them.
+- **reach**: channels the person publishes for pitches, separated by semicolons. No email addresses.
+- **notable_ai_investments**: up to 5 AI companies. Each needs a link in `investment_sources` to a page that names the person as an investor.
+- **last_verified_activity**: `YYYY-MM — ` and one short clause, from the last 18 months. For an undated page of their own, use the month you read it.
+- **evidence_type**: `primary` (the company, its investors or its law firm), `press`, `self` (their own site) or `profile` (an investor database, as a last resort).
+- **source_urls**: the first link must back `last_verified_activity`.
 
-If you're adding yourself, say so in the PR description — self-adds are welcome and get the same verification bar.
+If you're adding yourself, say so in the PR description. Self-adds are welcome, and your own word is enough for your check size and stage.
 
 ## What gets declined
 
 - Entries with no public evidence of activity in the last 18 months.
-- Fund partners who don't write personal checks or lead a personal syndicate.
+- Partners at institutional firms whose investments come from the firm's fund.
 - Contact channels the person didn't publish themselves.
 - Descriptions copied from other directories.
 
 ## Removals and corrections
 
 If you're listed and want off, open an issue (or email the maintainer) and the entry comes down without discussion. Corrections to any field: PR with a source.
+
+## How entries expire
+
+At 18 months without newer evidence, the explorer flags an entry for re-check. If the re-check finds nothing newer, the entry moves to `data/dormant.json` and the README's Dormant section until someone sends a recent source.

@@ -56,7 +56,7 @@ function buildDraft(row, prAuthor) {
     `---`,
     ``,
     `- [ ] Replace the WHY placeholder by hand (it doubles as the bar-check: if the line is hard to write from the row's sources, the entry is thin).`,
-    `- [ ] Relabel \`draft\` → \`ready\` — the queue flow picks it up from there.`,
+    `- [ ] Paste it into Typefully as an unscheduled draft.`,
     `- [ ] Post only after the row is live on main, so the link resolves.`,
   ].join("\n");
   return { name: row.name, title: `[X · Tweet] ai-angels: ${row.name}`, body };

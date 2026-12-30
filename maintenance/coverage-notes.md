@@ -7,6 +7,68 @@ database, not git, so it yielded zero names). All other candidates came from ind
 (2025-2026 press, aggregator profiles, personal sites/blogs, X). Every included entry has a dated,
 public, ~18-month-recent activity signal and at least one source URL that is not the predecessor repos.
 
+## 2026-12-30: full re-verification pass
+
+Every row was re-checked against public pages, with the page opened and the sentence naming the person
+read. Before this pass, 10 of 51 rows rested on evidence from June 2025 or earlier, and 13 cited only
+investor databases or SEO listicles.
+
+**Removed (3).** These people invest through an institutional firm, and no recent personal check was found:
+
+- **Kenneth Auchenberg**: partner at Innovation Endeavors since May 2026. His own vehicle's site,
+  developers.vc, says it is no longer making new investments.
+- **Aditya Agarwal**: general partner at South Park Commons. The old row's only source, a Tracxn
+  profile, was about a different person with the same name.
+- **Anjney Midha**: runs AMP, which raised a reported $1.3B first fund from outside investors. His
+  Anthropic angel check is real but old; Mistral AI and Black Forest Labs were a16z investments.
+
+**Moved to dormant (4).** Real angel investments, but none found from July 2025 on: Steven Tey, Jordan
+Singer, Karri Saarinen, Sahil Lavingia. For Lavingia, check whether he joined Monumental Labs' July 2025
+round; if he did, he is active again, though that company is stone-carving robotics and not clearly AI.
+
+**Errors the pass corrected**, so they don't come back:
+
+- Zach Perret's X handle was wrong. It is @zachperret.
+- Immad Akhund's "Zed" is a Philippine neobank, not the AI code editor.
+- Non-AI companies had been listed as AI investments (Stripe, OpenSea, Notion, Airtable, Resend, Polar,
+  Linear, Vercel, Supabase, Arcadia Medicine and others). The column now holds AI companies only.
+- Check sizes labeled "his own stated range" for Dylan Field, Kyle Vogt, Jason Calacanis, Scott Belsky
+  and Gokul Rajaram came from databases or had no source. They are now blank. Logan Kilpatrick's site
+  states $100K-$300K, and Todd & Rahul Capital's now states $250K-$750K.
+- Exits had been used as evidence of investing (Tobi Lütke, Promptfoo).
+- Nick Cobb's public evidence field held internal review notes. The validator now caps that field's length.
+
+**Judgment calls to revisit:**
+
+- **Elad Gil, Lachy Groom, Josh Buckley and Rahul Vohra** run funds with outside investors. They stay
+  because they run the vehicle themselves, and their descriptions say so. A stricter reading of
+  criterion 1 would remove them.
+- **Nick Cobb**: his sites name manufacturing and defense, not AI. Kept on the maintainer's earlier
+  decision; a public line from him about AI would settle it.
+- **Alexander Nevedovsky and Jared Palmer** qualify on their own current statements. No AI investment was
+  confirmed for either.
+- **Zach Perret, Jason Calacanis, Paul Klein IV and Bilawal Sidhu** each have one confirmed personal AI
+  investment in the row.
+- **Nat Friedman and Daniel Gross** were named in new rounds in November 2026 while working at Meta. The
+  earlier doubt about whether they still invest is resolved; whether the money is personal or NFDG's is not.
+- **Nikitha Suryadevara and Pawan Deshpande**: check sizes come from the contributors themselves in PRs
+  #24 and #7.
+
+**Added (20)**, each named as an individual investor on a page dated July 2025 or later, with at least two
+AI investments (Jason Liu qualifies on his own current site instead of a dated deal). Sources are linked
+in the data. To re-check first: Claire Hughes Johnson (two press-sourced deals, no stated AI focus),
+Assaf Rappaport (helping set up a fund) and Jeff Dean (new company).
+
+**Looked at and not added:** Yann LeCun (joined a VC firm that invests exclusively through its fund),
+Merav Bahat (setting up a fund), Allie K. Miller (states she angel invests, names no company) and Soumith
+Chintala (names companies on his site, none dated). One confirmed AI deal each so far: Cristina Cordova,
+Jason Warner, Paige Bailey, Caitlin Colgrove, Mathilde Collin, Kunal Shah. The Cordova and Warner deals
+(General Translation and Meticulous, both 2026) supersede the older "no evidence" notes further down.
+
+**Leads for the next pass**, each seen in at least two 2026 announcements but not written up: Ali Ghodsi,
+Brendan Foody, Paul Graham, Patrick Collison, Tristan Handy, Cal Henderson, Alex Bouaziz, Arthur Mensch,
+Adam D'Angelo, François Chollet, Ivan Zhang, Taro Fukuyama, Aravind Srinivas.
+
 ## Every accepted addition ships with an announcement tweet
 
 Convention set 2026-07-31. When an angel is added to the list, draft a tweet from @ConorBronsdon before
@@ -28,8 +90,8 @@ the list (a tagged angel is the most likely person to repost it), and writing th
 following" line is a last check on whether the entry actually clears the inclusion bar — if that line
 is hard to write from the sources, the entry is probably thin.
 
-Post only after the entry is merged, so the link resolves to a row that exists. Drafted tweets awaiting
-a post go in `writing/social-queue.md` in personal-context, which is where `/social` picks them up.
+Post only after the entry is merged, so the link resolves to a row that exists. The Announce Draft
+workflow writes a draft for each new row to its run summary; paste it into Typefully for review.
 
 ## Why only ~39, not the full 55
 

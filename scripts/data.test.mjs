@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { csv, readmeRow, replaceBlock } from './build.mjs';
+import { checkAngel } from './validate-explorer.mjs';
+import { focusCounts, reachParts } from '../site/data-model.mjs';
+
+const good = {
+  name: 'Jane Doe', url: 'https://jane.example/', what_they_do: 'Runs a startup.', focus: 'AI devtools, robotics',
+  check_size: null, stage: 'seed', reach: 'x.com/jane; jane.example/invest',
+  notable_ai_investments: ['Acme'], investment_sources: { Acme: 'https://acme.example/seed' },
+  last_verified_activity: "2026-07 — Named angel in Acme's seed", evidence_type: 'primary',
+  last_reviewed: '2026-12-30', source_urls: ['https://acme.example/seed'],
+};
+
+test('a complete record passes', () => checkAngel(good));
+
+test('each broken rule is caught', () => {
+  const broken = {
+    'evidence too old at review': [{ last_verified_activity: '2025-06 — Named angel' }, /18 months old/],
+    'year-only date': [{ last_verified_activity: '2026 — active' }, /YYYY-MM/],
+    'future evidence': [{ last_verified_activity: '2027-01 — Named angel' }, /after the review/],
+    'reviewer notes in public text': [{ last_verified_activity: `2026-07 — ${'note '.repeat(40)}` }, /short clause/],
+    'unsourced investment': [{ notable_ai_investments: ['Acme', 'Beta'] }, /investment_sources/],
+    'unknown evidence type': [{ evidence_type: 'rumor' }, /evidence_type/],
+    email: [{ reach: 'jane@jane.example' }, /email/],
+    'unsafe link': [{ url: 'javascript:alert(1)' }, /HTTP/],
+  };
+  for (const [name, [change, message]] of Object.entries(broken)) {
+    assert.throws(() => checkAngel({ ...good, ...change }), message, name);
+  }
+});
+
+test('evidence 17 months old at review still counts', () => {
+  checkAngel({ ...good, last_verified_activity: '2025-07 — Named angel' });
+});
+
+test('README rows link the name, each investment, the evidence and the reach', () => {
+  assert.equal(readmeRow(good), "| [Jane Doe](https://jane.example/) | AI devtools, robotics | — | seed | [Acme](https://acme.example/seed) | 2026-07 ([primary](https://acme.example/seed)) | [@jane](https://x.com/jane) · [jane.example/invest](https://jane.example/invest) |");
+});
+
+test('table cells escape pipes, and CSV cells escape quotes', () => {
+  assert.match(readmeRow({ ...good, focus: 'a | b' }), /a \\\| b/);
+  assert.match(csv([{ ...good, what_they_do: 'Says "hi", often' }]), /"Says ""hi"", often"/);
+});
+
+test('missing README markers fail instead of writing a partial file', () => {
+  assert.throws(() => replaceBlock('no markers', 'list', 'x'), /missing the list markers/);
+});
+
+test('plain-text reach stays text', () => {
+  assert.deepEqual(reachParts('no public pitch channel found'), [{ label: 'no public pitch channel found', href: null }]);
+});
+
+test('near-duplicate focus terms are counted once per person', () => {
+  const counts = focusCounts([good, { focus: 'devtools, AI devtools' }]);
+  assert.equal(counts.get('devtools'), 2);
+  assert.equal(counts.get('physical AI / robotics'), 1);
+});

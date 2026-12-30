@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { containsEmail, filterAngels, focusTerms, normalizeAngel, stageBuckets } from '../site/data-model.mjs';
+import { byEvidence, containsEmail, filterAngels, focusTerms, normalizeAngel, stageBuckets } from '../site/data-model.mjs';
 
 test('stage buckets retain every explicitly listed stage', () => {
   assert.deepEqual(stageBuckets('pre-seed, seed, Series A'), ['pre-seed', 'seed', 'series a']);
@@ -56,4 +56,14 @@ test('physical AI filter groups explicit focus tags without inferring investment
   assert.deepEqual(filterAngels(rows, { ...filters, query: 'physical example' }).map((row) => row.name), ['Physical example']);
   assert(!focusTerms([rows[2], rows[3]]).includes(filters.focus));
   assert.equal(rows[0].focus, 'AI infra, robotics');
+});
+
+test('dated investments sort ahead of undated own-site statements', () => {
+  const now = new Date('2026-12-30T00:00:00Z');
+  const rows = [
+    { name: 'Statement', evidence_type: 'self', last_verified_activity: '2026-12 — Own site' },
+    { name: 'Older deal', evidence_type: 'press', last_verified_activity: '2026-03 — Seed' },
+    { name: 'Newer deal', evidence_type: 'primary', last_verified_activity: '2026-11 — Seed' },
+  ].map((row) => normalizeAngel(row, now));
+  assert.deepEqual(rows.sort(byEvidence).map((row) => row.name), ['Newer deal', 'Older deal', 'Statement']);
 });

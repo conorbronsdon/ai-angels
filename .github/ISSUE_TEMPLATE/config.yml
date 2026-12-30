@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Add an angel (including yourself)
+  - name: Add an angel by pull request
     url: https://github.com/conorbronsdon/ai-angels/blob/main/CONTRIBUTING.md
-    about: Adding a row is a one-line pull request. CONTRIBUTING.md has the field format. Use the issue form below only if you'd rather not open a PR.
+    about: The form is the easy route. If you'd rather open a PR, CONTRIBUTING.md has the record format.

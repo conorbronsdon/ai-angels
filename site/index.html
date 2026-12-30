@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Explore active AI angel investors by focus, stage, check-size disclosure, and evidence freshness. Every entry links to public verification.">
     <meta name="theme-color" content="#f5f0e7">
-    <title>AI Angels — verified, current, founder-friendly</title>
+    <title>AI Angels: active AI angel investors, with sources</title>
+    <link rel="canonical" href="https://conorbronsdon.github.io/ai-angels/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI Angels: active AI angel investors, with sources">
+    <meta property="og:description" content="Filter active AI angel investors by focus, stage and check size. Every entry links to dated public evidence.">
+    <meta property="og:url" content="https://conorbronsdon.github.io/ai-angels/">
+    <meta property="og:image" content="https://conorbronsdon.github.io/ai-angels/social-preview.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Dataset","name":"AI Angels","description":"Active angel investors in AI, with focus, check size, stage, AI investments and dated public evidence for each person.","url":"https://conorbronsdon.github.io/ai-angels/","license":"https://creativecommons.org/publicdomain/zero/1.0/","isAccessibleForFree":true,"creator":{"@type":"Person","name":"Conor Bronsdon","url":"https://conorbronsdon.com/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://conorbronsdon.github.io/ai-angels/data/angels.json"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://conorbronsdon.github.io/ai-angels/data/angels.csv"}]}
+    </script>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
@@ -14,17 +26,18 @@
     <header class="masthead">
       <nav aria-label="Primary">
         <a class="wordmark" href="https://github.com/conorbronsdon/ai-angels">AI Angels</a>
-        <a href="https://github.com/conorbronsdon/ai-angels/issues/new?template=suggest-an-angel.yml">Suggest an angel</a>
+        <span class="nav-links">
+          <a href="https://github.com/conorbronsdon/ai-angels/issues/new?template=suggest-an-angel.yml">Suggest an angel</a>
+          <a class="star-link" href="https://github.com/conorbronsdon/ai-angels">★ Star on GitHub</a>
+        </span>
       </nav>
       <div class="hero">
-        <p class="eyebrow">A maintained public dataset</p>
-        <h1>Find an AI angel whose interests match what you’re building.</h1>
-        <p class="lede">Search and filter active investors without surrendering provenance. Every result carries its public source and last-verified date.</p>
-        <p><a href="https://github.com/conorbronsdon/ai-angels/issues/new?template=suggest-an-angel.yml">Suggest yourself or an angel</a> via a public GitHub issue. GitHub account required; entries are reviewed before inclusion.</p>
+        <h1>Find an active AI angel for what you’re building.</h1>
+        <p class="lede">Filter by focus, stage and check size. Every person here has dated public evidence of investing, and you can open the source.</p>
         <div class="trust-strip" aria-label="Dataset standards">
-          <span><strong id="angel-count">—</strong> verified angels</span>
-          <span><strong>18 months</strong> evidence review cadence</span>
-          <span><strong>0</strong> scraped emails</span>
+          <span><strong id="angel-count">—</strong> angels with sources</span>
+          <span><strong>18 months</strong> maximum evidence age</span>
+          <span>Free data: <a href="./data/angels.csv" download>CSV</a> · <a href="./data/angels.json">JSON</a></span>
         </div>
       </div>
     </header>
@@ -32,10 +45,7 @@
     <main>
       <section class="finder" aria-labelledby="finder-title">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">Founder finder</p>
-            <h2 id="finder-title">Narrow the list</h2>
-          </div>
+          <h2 id="finder-title">Narrow the list</h2>
           <button id="reset" class="quiet-button" type="button">Reset filters</button>
         </div>
 
@@ -71,18 +81,18 @@
           <label>
             <span>Sort</span>
             <select id="sort">
-              <option value="freshness">Most recently verified</option>
+              <option value="freshness">Newest investment</option>
               <option value="name">Name A–Z</option>
             </select>
           </label>
         </form>
-        <p id="focus-help">Physical AI / robotics groups explicitly listed investment interests. For field-operations software, check each angel’s focus and investments for fit.</p>
+        <p id="focus-help">Filters save to the page address, so you can share a filtered list.</p>
       </section>
 
       <section id="results" class="results" aria-labelledby="results-title">
         <div class="results-heading">
           <h2 id="results-title">Results</h2>
-          <p id="result-count" role="status" aria-live="polite">Loading verified entries…</p>
+          <p id="result-count" role="status" aria-live="polite">Loading entries…</p>
         </div>
         <div id="cards" class="card-grid"></div>
         <div id="empty" class="empty" hidden>
@@ -94,14 +104,13 @@
 
       <section class="method" aria-labelledby="method-title">
         <div>
-          <p class="eyebrow">Why this list stays useful</p>
-          <h2 id="method-title">Evidence has an expiration date.</h2>
+          <h2 id="method-title">How someone gets listed</h2>
         </div>
         <div class="method-grid">
-          <article><span>01</span><h3>Personally directed capital</h3><p>Fund partners belong only when they also write personal checks or lead a personal syndicate.</p></article>
-          <article><span>02</span><h3>Demonstrated AI focus</h3><p>Entries reflect actual investments across infrastructure, tools, agents, models, and applied AI.</p></article>
-          <article><span>03</span><h3>Current public evidence</h3><p>Every row carries dated public evidence. At 18 months, the explorer flags it for re-check rather than implying false freshness.</p></article>
-          <article><span>04</span><h3>Founder-respecting reach</h3><p>Only pitch channels people publish themselves. No scraped emails or inferred private contact details.</p></article>
+          <article><h3>Their own checks</h3><p>Personal money, or a syndicate or solo fund they lead. Partners deploying an institutional fund don’t qualify.</p></article>
+          <article><h3>AI focus</h3><p>A stated AI thesis or actual investments in AI companies.</p></article>
+          <article><h3>Recent evidence</h3><p>A dated investment from the last 18 months, or a current statement on their own page. Anyone who falls outside that moves to the dormant list.</p></article>
+          <article><h3>Published contact routes</h3><p>Only channels people publish themselves. No email addresses.</p></article>
         </div>
       </section>
     </main>

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Jordan Singer",
+    "url": "https://x.com/jsngr",
+    "last_evidence": "2025-06",
+    "reason": "The latest angel investment we found is Profound's June 2025 Series A.",
+    "source_url": "https://www.prnewswire.com/news-releases/profound-raises-20m-as-brands-race-from-blue-links-to-ai-answers-302486211.html",
+    "last_reviewed": "2026-12-30"
+  },
+  {
+    "name": "Karri Saarinen",
+    "url": "https://karrisaarinen.com/",
+    "last_evidence": "2025-05",
+    "reason": "The latest angel investment we found is Granola's May 2025 Series B.",
+    "source_url": "https://techcrunch.com/2025/05/14/ai-note-taking-app-granola-raises-43m-at-250m-valuation-launches-collaborative-features/",
+    "last_reviewed": "2026-12-30"
+  },
+  {
+    "name": "Sahil Lavingia",
+    "url": "https://sahillavingia.com/",
+    "last_evidence": "2025-05",
+    "reason": "The latest angel investment we found is PierSight's May 2025 seed, from an investor database.",
+    "source_url": "https://www.cbinsights.com/investor/sahil-lavingia",
+    "last_reviewed": "2026-12-30"
+  },
+  {
+    "name": "Steven Tey",
+    "url": "https://steventey.com/",
+    "last_evidence": "2025-06",
+    "reason": "The latest angel investment we found is Polar's June 2025 seed.",
+    "source_url": "https://polar.sh/blog/polar-seed-announcement",
+    "last_reviewed": "2026-12-30"
+  }
+]
