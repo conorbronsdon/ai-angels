@@ -13,17 +13,20 @@ Every row was re-checked against public pages, with the page opened and the sent
 read. Before this pass, 10 of 51 rows rested on evidence from June 2025 or earlier, and 13 cited only
 investor databases or SEO listicles.
 
-**Removed (3).** These people invest through an institutional firm, and no recent personal check was found:
+**Nobody was removed.** The maintainer decided on 2026-12-30 to keep everyone. The three people below now
+work at investment firms and no personal check from July 2025 on was confirmed, so they are listed as
+dormant:
 
 - **Kenneth Auchenberg**: partner at Innovation Endeavors since May 2026. His own vehicle's site,
   developers.vc, says it is no longer making new investments.
 - **Aditya Agarwal**: general partner at South Park Commons. The old row's only source, a Tracxn
-  profile, was about a different person with the same name.
-- **Anjney Midha**: no personal check found from July 2025 on. His Anthropic angel check is real but
-  older, and Mistral AI and Black Forest Labs were a16z investments. He now runs AMP, an investment firm
-  that raised a reported $1.3B first fund.
+  profile, was about a different person with the same name. SiliconANGLE names him as an angel in Bauplan
+  (April 2025). Deep Cogito thanks him and South Park Commons for early backing in a mid-2025 post; a source
+  showing that was his own check would make him active again.
+- **Anjney Midha**: his Anthropic angel check is real but older, and Mistral AI and Black Forest Labs were
+  a16z investments. He now runs AMP, an investment firm that raised a reported $1.3B first fund.
 
-**Moved to dormant (4).** Real angel investments, but none found from July 2025 on: Steven Tey, Jordan
+**Also moved to dormant (4).** Real angel investments, but none found from July 2025 on: Steven Tey, Jordan
 Singer, Karri Saarinen, Sahil Lavingia. For Lavingia, investor databases list him as a backer of
 Monumental Labs, which raised a round in July 2025, but none says he joined that round and one dates his
 check to June 2022. A source tying him to the 2025 round, or to any later one, would make him active again.

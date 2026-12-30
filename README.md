@@ -111,11 +111,14 @@ Many angels cover more than one area. Each link opens a filtered view you can sh
 
 ## Dormant
 
-We found no public evidence of a new investment in the last 18 months for these people. They may still be investing. If you're one of them, [send a recent source](https://github.com/conorbronsdon/ai-angels/issues/new?template=suggest-an-angel.yml) and you'll move back up.
+We found no public evidence of a new personal investment in the last 18 months for these people. They may still be investing. If you're one of them, [send a recent source](https://github.com/conorbronsdon/ai-angels/issues/new?template=suggest-an-angel.yml) and you'll move back up.
 
 <!-- dormant:start -->
+- **Aditya Agarwal**: The latest angel investment we found is Bauplan's April 2025 seed. He is a general partner at South Park Commons. ([last evidence](https://siliconangle.com/2025/04/16/bauplan-raises-7-5m-automate-data-infrastructure-code-ai-software-developers/), 2025-04)
+- **Anjney Midha**: The latest dated source we found for his angel investing is from July 2023; he was an early personal investor in Anthropic. He now runs AMP, an AI compute and investment firm. ([last evidence](https://a16z.com/anjney-midha/), 2023-07)
 - **Jordan Singer**: The latest angel investment we found is Profound's June 2025 Series A. ([last evidence](https://www.prnewswire.com/news-releases/profound-raises-20m-as-brands-race-from-blue-links-to-ai-answers-302486211.html), 2025-06)
 - **Karri Saarinen**: The latest angel investment we found is Granola's May 2025 Series B. ([last evidence](https://techcrunch.com/2025/05/14/ai-note-taking-app-granola-raises-43m-at-250m-valuation-launches-collaborative-features/), 2025-05)
+- **Kenneth Auchenberg**: The latest dated angel investment we found is Linear's September 2023 Series B. He is a partner at Innovation Endeavors, and his own fund, developers.vc, has stopped making new investments. ([last evidence](https://linear.app/now/series-b), 2023-09)
 - **Sahil Lavingia**: The latest angel investment we found is PierSight's May 2025 seed, from an investor database. ([last evidence](https://www.cbinsights.com/investor/sahil-lavingia), 2025-05)
 - **Steven Tey**: The latest angel investment we found is Polar's June 2025 seed. ([last evidence](https://polar.sh/blog/polar-seed-announcement), 2025-06)
 <!-- dormant:end -->
