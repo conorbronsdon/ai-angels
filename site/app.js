@@ -1,4 +1,4 @@
-import { filterAngels, focusTerms, normalizeAngel } from './data-model.mjs';
+import { byEvidence, filterAngels, focusTerms, normalizeAngel, reachParts, safeUrl } from './data-model.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const els = {
@@ -11,18 +11,15 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => 
   '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;',
 })[char]);
 
-const safeUrl = (value) => {
-  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
-  catch { return null; }
+const EVIDENCE = {
+  primary: 'Primary source', press: 'Press report', self: 'Own statement', profile: 'Investor database',
 };
 
+const outbound = (href, text) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(text)}</a>`;
+
 function reachLinks(reach) {
-  return String(reach || '').split(';').map((part) => part.trim()).filter(Boolean).map((part) => {
-    const raw = part.replace(/^@/, 'x.com/');
-    const candidate = raw.startsWith('http') ? raw : `https://${raw}`;
-    const href = safeUrl(candidate);
-    return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(part)} ↗</a>` : escapeHtml(part);
-  }).join('<span aria-hidden="true"> · </span>');
+  return reachParts(reach).map(({ label, href }) => (href ? outbound(href, `${label} ↗`) : escapeHtml(label)))
+    .join('<span aria-hidden="true"> · </span>');
 }
 
 function card(row) {
@@ -30,10 +27,14 @@ function card(row) {
     const href = safeUrl(url);
     return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">Source ${index + 1} ↗</a>` : '';
   }).filter(Boolean).join('');
-  const investments = row.investments.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  const investments = row.investments.map((item) => {
+    const href = safeUrl(row.investment_sources[item]);
+    return `<li>${href ? outbound(href, item) : escapeHtml(item)}</li>`;
+  }).join('');
+  const evidence = [EVIDENCE[row.evidence_type], row.last_reviewed && `reviewed ${row.last_reviewed}`].filter(Boolean).join(' · ');
   return `<article class="angel-card">
     <div class="card-top">
-      <div><p class="focus">${escapeHtml(row.focus)}</p><h3>${escapeHtml(row.name)}</h3></div>
+      <div><p class="focus">${escapeHtml(row.focus)}</p><h3>${row.url ? outbound(row.url, row.name) : escapeHtml(row.name)}</h3></div>
       <span class="freshness ${row.freshness.tone}">${escapeHtml(row.freshness.label)}</span>
     </div>
     <p class="description">${escapeHtml(row.what_they_do)}</p>
@@ -41,9 +42,9 @@ function card(row) {
       <div><dt>Check size</dt><dd>${escapeHtml(row.check_size || 'Not publicly stated')}</dd></div>
       <div><dt>Stage</dt><dd>${escapeHtml(row.stage || 'Not publicly specified')}</dd></div>
     </dl>
-    ${investments ? `<div class="investments"><h4>Selected AI investments</h4><ul>${investments}</ul></div>` : ''}
+    ${investments ? `<div class="investments"><h4>AI investments</h4><ul>${investments}</ul></div>` : ''}
     <div class="reach"><strong>Public reach</strong><div>${reachLinks(row.reach) || 'No public pitch channel found'}</div></div>
-    <div class="evidence"><p>${escapeHtml(row.last_verified_activity)}</p><div>${sources}</div></div>
+    <div class="evidence"><p>${escapeHtml(row.last_verified_activity)}</p>${evidence ? `<p>${escapeHtml(evidence)}</p>` : ''}<div>${sources}</div></div>
   </article>`;
 }
 
@@ -51,11 +52,33 @@ function currentFilters() {
   return { query: els.query.value, focus: els.focus.value, stage: els.stage.value, checkSize: els.checkSize.value };
 }
 
+// Filters live in the URL, so a filtered view can be shared or linked to.
+const PARAMS = { q: els.query, focus: els.focus, stage: els.stage, check: els.checkSize, sort: els.sort };
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  for (const [key, el] of Object.entries(PARAMS)) {
+    const value = params.get(key);
+    if (value === null) continue;
+    if (el.tagName !== 'SELECT' || [...el.options].some((option) => option.value === value)) el.value = value;
+  }
+}
+
+function writeUrl() {
+  const params = new URLSearchParams(location.search);
+  for (const [key, el] of Object.entries(PARAMS)) {
+    if (el.value && !(key === 'sort' && el.value === 'freshness')) params.set(key, el.value);
+    else params.delete(key);
+  }
+  const query = params.toString();
+  history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+}
+
 function render(rows) {
   let shown = filterAngels(rows, currentFilters());
   shown = [...shown].sort(els.sort.value === 'name'
     ? (a, b) => a.name.localeCompare(b.name)
-    : (a, b) => a.freshness.ageMonths - b.freshness.ageMonths || a.name.localeCompare(b.name));
+    : byEvidence);
   els.cards.innerHTML = shown.map(card).join('');
   els.resultCount.textContent = `${shown.length} of ${rows.length} angels`;
   els.empty.hidden = shown.length !== 0;
@@ -72,9 +95,11 @@ async function start() {
     for (const term of focusTerms(rows)) {
       const option = document.createElement('option'); option.value = term; option.textContent = term; els.focus.append(option);
     }
-    els.form.addEventListener('input', () => render(rows));
-    els.form.addEventListener('change', () => render(rows));
-    els.reset.addEventListener('click', () => { els.form.reset(); render(rows); els.query.focus(); });
+    readUrl();
+    const update = () => { writeUrl(); render(rows); };
+    els.form.addEventListener('submit', (event) => event.preventDefault());
+    els.form.addEventListener('input', update);
+    els.reset.addEventListener('click', () => { els.form.reset(); update(); els.query.focus(); });
     render(rows);
   } catch (error) {
     els.resultCount.textContent = 'The explorer could not load the dataset.';

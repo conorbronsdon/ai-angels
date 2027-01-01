@@ -5,10 +5,11 @@
 ## Checklist
 
 - [ ] One entry (or one correction) per PR
-- [ ] Row is in alphabetical order by first name
+- [ ] Edited `data/angels.json` and ran `node scripts/build.mjs` (or noted that you couldn't)
 - [ ] Activity source link included, showing investing activity within the last 18 months
 - [ ] Contact channels are ones the person publishes for pitches (no scraped emails)
-- [ ] Check size / stage only included if publicly stated
+- [ ] Check size / stage only included if the person has stated them
+- [ ] Every listed investment has a link that names the person as an investor
 - [ ] If adding yourself: noted below
 
 ## Self-add?

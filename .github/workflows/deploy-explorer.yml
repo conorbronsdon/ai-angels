@@ -4,26 +4,24 @@ on:
   push:
     branches: [main]
     paths:
-      - 'data/angels.json'
+      - 'README.md'
+      - 'data/**'
+      - 'docs/social-preview.png'
       - 'site/**'
-      - 'scripts/validate-explorer.mjs'
-      - 'scripts/explorer.test.mjs'
+      - 'scripts/**'
       - '.github/workflows/deploy-explorer.yml'
   pull_request:
     paths:
-      - 'data/angels.json'
+      - 'README.md'
+      - 'data/**'
+      - 'docs/social-preview.png'
       - 'site/**'
-      - 'scripts/validate-explorer.mjs'
-      - 'scripts/explorer.test.mjs'
+      - 'scripts/**'
       - '.github/workflows/deploy-explorer.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   validate:
@@ -34,12 +32,17 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/validate-explorer.mjs
-      - run: node --test scripts/explorer.test.mjs
+      - run: node scripts/build.mjs --check
+      - run: node --test scripts/*.test.mjs
 
   deploy:
     if: github.event_name != 'pull_request'
     needs: validate
     runs-on: ubuntu-latest
+    # Only deploys share this group, so a pull request run can't cancel one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -52,7 +55,8 @@ jobs:
       - run: |
           mkdir -p _site/data
           cp site/index.html site/app.js site/data-model.mjs site/styles.css _site/
-          cp data/angels.json _site/data/angels.json
+          cp data/angels.json data/angels.csv _site/data/
+          cp docs/social-preview.png _site/social-preview.png
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
