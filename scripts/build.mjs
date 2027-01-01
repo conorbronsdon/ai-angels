@@ -74,7 +74,9 @@ function csvValue(value) {
 }
 
 export function csv(rows) {
-  const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  // Spreadsheets run a cell that starts with one of these as a formula, even when quoted.
+  const text = (value) => String(value ?? '').replace(/^(?=[=+\-@\t\r])/, "'");
+  const quote = (value) => `"${text(value).replace(/"/g, '""')}"`;
   const columns = ['name', 'url', 'what_they_do', 'focus', 'check_size', 'stage', 'reach', 'notable_ai_investments', 'investment_sources',
     'last_verified_activity', 'evidence_type', 'last_reviewed', 'source_urls'];
   const lines = [...rows].sort(byName).map((row) => columns

@@ -51,7 +51,7 @@ export function checkAngel(row, now = new Date()) {
 }
 
 export function checkDormant(row, now = new Date()) {
-  assert(row.name && row.reason && evidenceDate(row.last_evidence) && safeUrl(row.source_url), `${row.name}: incomplete dormant record`);
+  assert(row.name && row.reason && /^\d{4}-(0[1-9]|1[0-2])\b/.test(row.last_evidence || '') && safeUrl(row.source_url), `${row.name}: incomplete dormant record`);
   checkReviewDate(row, now);
 }
 

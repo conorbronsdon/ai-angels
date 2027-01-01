@@ -45,6 +45,7 @@ test('dormant records need a valid review date too', () => {
   };
   const now = new Date('2026-12-30T12:00:00Z');
   checkDormant(row, now);
+  assert.throws(() => checkDormant({ ...row, last_evidence: '2026-13' }, now), /incomplete/);
   assert.throws(() => checkDormant({ ...row, last_reviewed: undefined }, now), /YYYY-MM-DD/);
   assert.throws(() => checkDormant({ ...row, last_reviewed: '2026-02-31' }, now), /not a real date/);
   assert.throws(() => checkDormant({ ...row, last_reviewed: '2027-02-01' }, now), /in the future/);
@@ -61,6 +62,7 @@ test('README rows link the name, each investment, the evidence and the reach', (
 test('table cells escape pipes, and CSV cells escape quotes', () => {
   assert.match(readmeRow({ ...good, focus: 'a | b' }), /a \\\| b/);
   assert.match(csv([{ ...good, what_they_do: 'Says "hi", often' }]), /"Says ""hi"", often"/);
+  assert.match(csv([{ ...good, what_they_do: '=HYPERLINK("x")' }]), /"'=HYPERLINK\(""x""\)"/);
   assert.match(csv([good]), /,"Acme: https:\/\/acme\.example\/seed",/);
 });
 
