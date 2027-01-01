@@ -30,6 +30,7 @@ test('each broken rule is caught', () => {
     'impossible review date': [{ last_reviewed: '2026-11-31' }, /not a real date/],
     'future review date': [{ last_reviewed: '2027-02-01' }, /in the future/],
     email: [{ reach: 'jane@jane.example' }, /email/],
+    'space in a link': [{ source_urls: [' https://acme.example/seed'] }, /bad source URL/],
     'unsafe link': [{ url: 'javascript:alert(1)' }, /HTTP/],
   };
   for (const [name, [change, message]] of Object.entries(broken)) {
@@ -60,6 +61,7 @@ test('README rows link the name, each investment, the evidence and the reach', (
 test('table cells escape pipes, and CSV cells escape quotes', () => {
   assert.match(readmeRow({ ...good, focus: 'a | b' }), /a \\\| b/);
   assert.match(csv([{ ...good, what_they_do: 'Says "hi", often' }]), /"Says ""hi"", often"/);
+  assert.match(csv([good]), /,"Acme: https:\/\/acme\.example\/seed",/);
 });
 
 test('missing README markers fail instead of writing a partial file', () => {

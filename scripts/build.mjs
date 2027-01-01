@@ -66,12 +66,19 @@ export function focusBlock(rows) {
     .map((term) => `[${term}](${EXPLORER}?focus=${encodeURIComponent(term)}) (${counts.get(term)})`).join(' · ');
 }
 
+// Lists become "a; b", and investment sources "Company: link; Company: link".
+function csvValue(value) {
+  if (Array.isArray(value)) return value.join('; ');
+  if (value && typeof value === 'object') return Object.entries(value).map(([key, item]) => `${key}: ${item}`).join('; ');
+  return value;
+}
+
 export function csv(rows) {
   const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-  const columns = ['name', 'url', 'what_they_do', 'focus', 'check_size', 'stage', 'reach', 'notable_ai_investments',
+  const columns = ['name', 'url', 'what_they_do', 'focus', 'check_size', 'stage', 'reach', 'notable_ai_investments', 'investment_sources',
     'last_verified_activity', 'evidence_type', 'last_reviewed', 'source_urls'];
   const lines = [...rows].sort(byName).map((row) => columns
-    .map((key) => quote(Array.isArray(row[key]) ? row[key].join('; ') : row[key])).join(','));
+    .map((key) => quote(csvValue(row[key]))).join(','));
   return `${[columns.join(','), ...lines].join('\n')}\n`;
 }
 

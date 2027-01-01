@@ -64,6 +64,7 @@ export function evidenceDate(value) {
 }
 
 export function safeUrl(value) {
+  if (/\s/.test(String(value))) return null;
   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
   catch { return null; }
 }
@@ -147,8 +148,8 @@ export function filterAngels(rows, filters) {
   });
 }
 
-// Newest dated investment first. A person's own undated statement carries the
-// month we read it, so it sorts after dated evidence instead of above it.
+// Newest investment first, with a person's own statements after other evidence:
+// most are undated and carry the month we read them.
 export function byEvidence(a, b) {
   return (a.evidence_type === 'self') - (b.evidence_type === 'self')
     || a.freshness.ageMonths - b.freshness.ageMonths
