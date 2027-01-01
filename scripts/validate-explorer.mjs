@@ -13,6 +13,14 @@ function isCalendarDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+function checkReviewDate(row, now) {
+  const who = row.name || 'unnamed record';
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed || ''), `${who}: last_reviewed must be YYYY-MM-DD`);
+  assert(isCalendarDate(row.last_reviewed), `${who}: last_reviewed is not a real date`);
+  // One day of slack for contributors whose local date is ahead of UTC.
+  assert(Date.parse(row.last_reviewed) <= now.getTime() + 86_400_000, `${who}: last_reviewed is in the future`);
+}
+
 export function checkAngel(row, now = new Date()) {
   const who = row.name || 'unnamed record';
   for (const key of ['name', 'what_they_do', 'focus', 'reach', 'last_verified_activity']) {
@@ -28,10 +36,7 @@ export function checkAngel(row, now = new Date()) {
   assert(row.last_verified_activity.length <= 160, `${who}: keep last_verified_activity to one short clause`);
   assert(EVIDENCE_TYPES.includes(row.evidence_type), `${who}: evidence_type must be one of ${EVIDENCE_TYPES.join(', ')}`);
 
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed || ''), `${who}: last_reviewed must be YYYY-MM-DD`);
-  assert(isCalendarDate(row.last_reviewed), `${who}: last_reviewed is not a real date`);
-  // One day of slack for contributors whose local date is ahead of UTC.
-  assert(Date.parse(row.last_reviewed) <= now.getTime() + 86_400_000, `${who}: last_reviewed is in the future`);
+  checkReviewDate(row, now);
   const age = verifiedMonth(row.last_reviewed.slice(0, 7)).key - evidence.key;
   assert(age >= 0, `${who}: evidence is dated after the review`);
   assert(age < MAX_AGE_MONTHS, `${who}: evidence from ${evidenceDate(row.last_verified_activity)} was already ${age} months old at review; find newer evidence or move the entry to data/dormant.json`);
@@ -45,6 +50,11 @@ export function checkAngel(row, now = new Date()) {
   for (const [company, url] of Object.entries(sources)) assert(safeUrl(url), `${who}: bad source URL for ${company}`);
 }
 
+export function checkDormant(row, now = new Date()) {
+  assert(row.name && row.reason && evidenceDate(row.last_evidence) && safeUrl(row.source_url), `${row.name}: incomplete dormant record`);
+  checkReviewDate(row, now);
+}
+
 async function main() {
   const root = new URL('../', import.meta.url);
   const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -55,9 +65,7 @@ async function main() {
 
   assert(Array.isArray(data) && data.length > 0, 'data/angels.json must be a non-empty array');
   data.forEach((row) => checkAngel(row));
-  for (const row of dormant) {
-    assert(row.name && row.reason && evidenceDate(row.last_evidence) && safeUrl(row.source_url), `${row.name}: incomplete dormant record`);
-  }
+  dormant.forEach((row) => checkDormant(row));
   const names = [...data, ...dormant].map((row) => row.name);
   assert.equal(new Set(names).size, names.length, 'a name may appear once across active and dormant');
 

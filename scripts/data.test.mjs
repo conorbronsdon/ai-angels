@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { csv, link, readmeRow, replaceBlock } from './build.mjs';
-import { checkAngel } from './validate-explorer.mjs';
+import { checkAngel, checkDormant } from './validate-explorer.mjs';
 import { focusCounts, reachParts } from '../site/data-model.mjs';
 
 const good = {
@@ -35,6 +35,18 @@ test('each broken rule is caught', () => {
   for (const [name, [change, message]] of Object.entries(broken)) {
     assert.throws(() => checkAngel({ ...good, ...change }, new Date('2026-12-30T12:00:00Z')), message, name);
   }
+});
+
+test('dormant records need a valid review date too', () => {
+  const row = {
+    name: 'Jane Doe', reason: 'No personal investment found since 2025.', last_evidence: '2024-05 — Named angel',
+    source_url: 'https://acme.example/seed', last_reviewed: '2026-12-30',
+  };
+  const now = new Date('2026-12-30T12:00:00Z');
+  checkDormant(row, now);
+  assert.throws(() => checkDormant({ ...row, last_reviewed: undefined }, now), /YYYY-MM-DD/);
+  assert.throws(() => checkDormant({ ...row, last_reviewed: '2026-02-31' }, now), /not a real date/);
+  assert.throws(() => checkDormant({ ...row, last_reviewed: '2027-02-01' }, now), /in the future/);
 });
 
 test('evidence 17 months old at review still counts', () => {
